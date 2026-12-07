@@ -54,7 +54,7 @@ def test_report_generation_pdf_and_csv():
         clauses_json=json.dumps(demo_payload["clauses"]),
         missing_clauses_json=json.dumps(demo_payload["missing_clauses"]),
         unusual_conditions_json=json.dumps(demo_payload["unusual_conditions"]),
-        dates_and_deadlines_json=json.dumps(demo_payload["dates_and_deadlines"]),
+        dates_deadlines_json=json.dumps(demo_payload["dates_and_deadlines"]),
         parties_json=json.dumps(demo_payload["parties"]),
         recommendations_json=json.dumps(demo_payload["recommendations"]),
     )
