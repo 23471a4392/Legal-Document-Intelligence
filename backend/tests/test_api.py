@@ -127,3 +127,37 @@ def test_full_legallens_backend_workflow():
     assert r.status_code == 200
     r = client.get(f"/api/documents/{doc_id}", headers=headers)
     assert r.status_code == 404
+
+    # 14. Compare validation (cannot compare same document with itself)
+    r = client.post("/api/compare", headers=headers, json={"doc_a_id": demo_id, "doc_b_id": demo_id})
+    assert r.status_code == 400
+
+    # 15. Settings update & privacy info
+    r = client.put("/api/settings", headers=headers, json={
+        "theme_preference": "light",
+        "ai_provider": "openai",
+        "retention_days": 30,
+    })
+    assert r.status_code == 200
+    s = r.json()["settings"]
+    assert s["theme_preference"] == "light"
+    assert s["ai_provider"] == "openai"
+    assert s["retention_days"] == 30
+    assert "legal_disclaimer" in s["privacy_info"]
+
+    # 16. Forgot & Reset Password flow
+    r = client.post("/api/auth/forgot-password", json={"email": email})
+    assert r.status_code == 200
+    reset_token = r.json()["local_dev_reset_token"]
+    assert reset_token
+
+    new_pw = "UpdatedPassword2"
+    r = client.post("/api/auth/reset-password", json={
+        "email": email,
+        "reset_token": reset_token,
+        "new_password": new_pw,
+    })
+    assert r.status_code == 200
+
+    r = client.post("/api/auth/login", json={"email": email, "password": new_pw})
+    assert r.status_code == 200
