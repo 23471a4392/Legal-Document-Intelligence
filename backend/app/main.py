@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import analysis, auth, chat, compare, documents, reports, settings as settings_routes
+from app.api.routes import analysis, auth, chat, compare, documents, playbooks, reports, settings as settings_routes
 from app.core.config import settings
 from app.db.database import init_db
 
@@ -40,6 +40,7 @@ app.include_router(analysis.router)
 app.include_router(chat.router)
 app.include_router(compare.router)
 app.include_router(reports.router)
+app.include_router(playbooks.router)
 app.include_router(settings_routes.router)
 
 
