@@ -15,6 +15,7 @@ from app.db.models import Analysis, Document, User
 from app.services.activity_service import log_activity
 from app.services.demo_service import build_demo_contract_pdf_bytes, get_demo_analysis_payload
 from app.services.pdf_service import PDFProcessingError, validate_and_extract_pdf
+from app.services.search_service import search_document_intelligence
 
 router = APIRouter(prefix="/api/documents", tags=["Documents"])
 
@@ -239,6 +240,21 @@ def get_document(
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")
     return {"document": _serialize_document(doc, include_text=True)}
+
+
+@router.get("/{doc_id}/search")
+def search_document(
+    doc_id: str,
+    q: str = Query(default="", max_length=200),
+    risk_level: Optional[str] = Query(default=None),
+    category: Optional[str] = Query(default=None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    doc = db.query(Document).filter(Document.id == doc_id, Document.user_id == current_user.id).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found.")
+    return search_document_intelligence(doc, query=q, risk_level=risk_level, category=category)
 
 
 @router.get("/{doc_id}/file")
