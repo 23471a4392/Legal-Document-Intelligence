@@ -1,0 +1,33 @@
+# Environment & Secrets
+.env
+.env.local
+backend/.env
+*.pem
+*.key
+
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Database & Private Uploads
+*.db
+*.sqlite
+*.sqlite3
+backend/private_uploads/
+private_uploads/
+
+# Node & Frontend Build
+frontend/node_modules/
+node_modules/
+frontend/dist/
+dist/
+*.tsbuildinfo
+
+# Archives & OS
+*.zip
+.DS_Store
+Thumbs.db
