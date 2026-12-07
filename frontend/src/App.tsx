@@ -13,6 +13,7 @@ import {
   Moon,
   Menu,
   X,
+  ShieldCheck,
 } from "lucide-react";
 import { apiRequest, clearToken, getToken } from "./api/client";
 import { User } from "./types";
@@ -23,6 +24,7 @@ import { ChatPage } from "./pages/ChatPage";
 import { ComparePage } from "./pages/ComparePage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { ReportsPage } from "./pages/ReportsPage";
+import { PlaybooksPage } from "./pages/PlaybooksPage";
 import { SettingsPage } from "./pages/SettingsPage";
 
 type NavRoute =
@@ -30,6 +32,7 @@ type NavRoute =
   | "documents"
   | "chat"
   | "compare"
+  | "playbooks"
   | "history"
   | "reports"
   | "settings";
@@ -112,6 +115,7 @@ export default function App() {
     { id: "documents", label: "Documents & AI", icon: <FileSearch className="w-4 h-4" /> },
     { id: "chat", label: "AI Chat", icon: <MessageSquare className="w-4 h-4" /> },
     { id: "compare", label: "Compare", icon: <GitCompare className="w-4 h-4" /> },
+    { id: "playbooks", label: "Playbooks", icon: <ShieldCheck className="w-4 h-4" /> },
     { id: "history", label: "History", icon: <History className="w-4 h-4" /> },
     { id: "reports", label: "Reports", icon: <FileSpreadsheet className="w-4 h-4" /> },
     { id: "settings", label: "Settings", icon: <Settings className="w-4 h-4" /> },
@@ -233,6 +237,7 @@ export default function App() {
           {route === "compare" && (
             <ComparePage onNavigateSettings={() => setRoute("settings")} />
           )}
+          {route === "playbooks" && <PlaybooksPage selectedDocId={selectedDocId} />}
           {route === "history" && (
             <HistoryPage onOpenDocument={openDocumentInWorkspace} />
           )}
