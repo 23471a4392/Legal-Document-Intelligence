@@ -50,6 +50,8 @@ async def upload_documents(
 ):
     if not files:
         raise HTTPException(status_code=400, detail="No files provided.")
+    if len(files) > 10:
+        raise HTTPException(status_code=400, detail="Maximum 10 PDF files may be uploaded per batch.")
 
     user_dir = os.path.join(settings.UPLOAD_DIR, current_user.id)
     os.makedirs(user_dir, exist_ok=True)
@@ -58,7 +60,8 @@ async def upload_documents(
     errors = []
 
     for upload in files:
-        safe_name = os.path.basename(upload.filename or "document.pdf")
+        raw_name = (upload.filename or "document.pdf").replace("\\", "/")
+        safe_name = os.path.basename(raw_name).strip() or "document.pdf"
         if not safe_name.lower().endswith(".pdf"):
             errors.append({"filename": safe_name, "error": "Only PDF files (.pdf) are supported."})
             continue
@@ -113,7 +116,12 @@ async def upload_documents(
     if not results and errors:
         raise HTTPException(status_code=400, detail=errors[0]["error"])
 
-    return {"uploaded": results, "errors": errors}
+    return {
+        "uploaded": results,
+        "errors": errors,
+        "uploaded_count": len(results),
+        "failed_count": len(errors),
+    }
 
 
 @router.post("/demo")
