@@ -2,43 +2,77 @@
 
 > **"Understand Every Clause. Identify Every Risk."**
 
-LegalLens is a private, full-stack legal-tech SaaS application for analyzing PDF contracts, surfacing contractual risks, comparing agreements side-by-side, interrogating documents with grounded page citations, and exporting executive PDF/CSV reports.
+LegalLens is a full-stack legal-tech SaaS platform for analyzing PDF contracts, extracting key clauses and obligations, assessing contractual risk, comparing agreements side-by-side, interrogating documents with page-level citations, and exporting executive PDF/CSV reports.
 
 ---
 
-## Architecture
+## Key Features
 
-- **Frontend:** React 18, TypeScript, Tailwind CSS, Recharts, PDF.js (`pdfjs-dist`), Lucide Icons.
-- **Backend:** Python FastAPI, SQLAlchemy ORM, Pydantic Settings, JWT + bcrypt authentication, Fernet API key encryption.
+- **Authentication & Workspace Security:** Email/password registration and login, password strength validation, password reset flow, JWT-protected routes, and private per-user document storage.
+- **PDF Ingestion & OCR:** Multi-PDF drag-and-drop upload with live progress tracking, validation for empty/corrupted/password-protected/non-PDF files, PyMuPDF page-by-page extraction, and Tesseract OCR fallback for scanned PDFs.
+- **14-Point AI Document Intelligence:** Configurable **Google Gemini** (default) and **OpenAI** providers extracting summaries, important clauses, risks, legal obligations, payment terms, termination, confidentiality, liability, penalties, missing clauses, unusual conditions, dates/deadlines, parties, and dispute resolution—with plain-English explanations and lawyer questions.
+- **Risk Assessment Engine:** Overall 0–100 risk score, severity tiers (`Critical`, `High`, `Medium`, `Low`, `Informational`), risk distribution charts, and explicit non-certified legal disclaimers. Includes an explicitly labeled **Demo Mode** sample contract.
+- **Interactive AI Chat & Side-by-Side Comparison:** Grounded Q&A with page references and follow-up prompts, plus 8-dimension contract comparison.
+- **Reports, History & Settings:** Downloadable PDF and CSV reports, searchable/filterable history, Dark/Light themes (Charcoal Black, Warm Ivory, Muted Gold, Burgundy, Bronze), encrypted API key storage, and data retention purge controls.
+
+---
+
+## Technology Stack
+
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Recharts, PDF.js (`pdfjs-dist`), Lucide Icons.
+- **Backend:** Python 3.12, FastAPI, SQLAlchemy ORM, Pydantic Settings, `bcrypt`, `python-jose` (JWT), `cryptography` (Fernet), `httpx`.
 - **Database:** SQLite (`legallens.db`) by default; PostgreSQL-ready via `DATABASE_URL`.
-- **PDF & OCR:** PyMuPDF (`fitz`) for validation and text extraction + `pytesseract` OCR fallback for scanned PDFs + ReportLab for styled PDF reports.
-- **AI Providers:** Google Gemini API (default) and OpenAI API, configurable via `.env` or per-user Settings.
+- **PDF & OCR:** PyMuPDF (`fitz`), `pytesseract`, Pillow, ReportLab.
 
 ---
 
-## Prerequisites (Windows)
+## Project Structure
 
+```text
+.
+├── .env.example
+├── .gitignore
+├── README.md
+├── backend/
+│   ├── app/
+│   │   ├── api/routes/          # auth, documents, analysis, chat, compare, reports, settings
+│   │   ├── core/                # config.py, security.py (JWT, bcrypt, Fernet)
+│   │   ├── db/                  # database.py, models.py
+│   │   ├── services/            # ai_service.py, pdf_service.py, report_service.py, demo_service.py
+│   │   └── main.py              # FastAPI entry point
+│   ├── tests/test_api.py        # End-to-end API integration tests
+│   ├── init_db.py               # Database initialization script
+│   └── requirements.txt
+└── frontend/
+    ├── src/
+    │   ├── api/client.ts        # Authenticated fetch & XHR upload client
+    │   ├── components/          # PdfPreviewer, RiskBadge, DisclaimerBanner
+    │   ├── pages/               # Auth, Dashboard, UploadAnalyze, Chat, Compare, History, Reports, Settings
+    │   ├── types/index.ts
+    │   └── App.tsx
+    ├── package.json
+    ├── tailwind.config.js
+    └── vite.config.ts
+```
+
+---
+
+## Installation & Setup (Windows CMD)
+
+### Prerequisites
 - **Python 3.10+**
 - **Node.js 18+** and **npm**
-- *(Optional, for scanned PDF OCR)* **Tesseract OCR for Windows**: install and add to `PATH` or set `TESSERACT_CMD` in `.env`.
+- *(Optional, for scanned PDF OCR)* **Tesseract OCR for Windows**
 
----
-
-## 1. Environment Configuration
-
-Copy `.env.example` to `.env` in the project root (or `backend/.env`):
+### 1. Environment Configuration
 
 ```cmd
 copy .env.example .env
 ```
 
-Edit `.env` to set your `SECRET_KEY` and `GEMINI_API_KEY` (or `OPENAI_API_KEY`). You can also configure your AI API key directly inside the app under **Settings -> AI Provider Configuration**.
+Set `SECRET_KEY` and `GEMINI_API_KEY` (or `OPENAI_API_KEY`) in `.env`, or configure your API key inside the app under **Settings -> AI Provider Configuration**.
 
----
-
-## 2. Backend Setup & Database Initialization (Windows CMD)
-
-Open a **Command Prompt (`cmd.exe`)** in the project root:
+### 2. Backend Setup & Database Initialization
 
 ```cmd
 cd backend
@@ -48,35 +82,49 @@ pip install -r requirements.txt
 python init_db.py
 ```
 
-Start the FastAPI backend on `http://127.0.0.1:8010`:
-
-```cmd
-uvicorn app.main:app --host 127.0.0.1 --port 8010 --reload
-```
-
----
-
-## 3. Frontend Setup (Windows CMD)
-
-Open a **second Command Prompt (`cmd.exe`)** in the project root:
+### 3. Frontend Setup
 
 ```cmd
 cd frontend
 npm install
-npm run dev
 ```
-
-Open your browser to: **http://localhost:5175**
 
 ---
 
-## 4. Running Automated Tests
+## How to Run
 
-From `backend/` with the virtual environment activated:
+**Terminal 1 (Backend on `127.0.0.1:8010`):**
+```cmd
+cd backend
+.venv\Scripts\activate
+uvicorn app.main:app --host 127.0.0.1 --port 8010 --reload
+```
+
+**Terminal 2 (Frontend on `localhost:5175`):**
+```cmd
+cd frontend
+npm run dev
+```
+
+Open **http://localhost:5175** in your browser.
+
+---
+
+## Running Tests
 
 ```cmd
+cd backend
+.venv\Scripts\activate
 python -m pytest -v tests\test_api.py
 ```
+
+---
+
+## Future Improvements
+
+- Multi-user role-based access control (RBAC) for legal teams and shared workspaces.
+- Clause-level redlining and Word (`.docx`) export with tracked changes.
+- Automated PostgreSQL Alembic migrations and Docker Compose deployment profile.
 
 ---
 
