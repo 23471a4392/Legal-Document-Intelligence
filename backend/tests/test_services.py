@@ -40,19 +40,21 @@ def test_report_generation_pdf_and_csv():
     doc = SimpleNamespace(
         original_filename="Demo_MSA.pdf",
         page_count=3,
+        file_size=4096,
     )
     analysis = SimpleNamespace(
         created_at=datetime.now(timezone.utc),
+        provider_used="demo",
+        model_used="demo-engine",
         overall_risk_score=demo_payload["overall_risk_score"],
         risk_level=demo_payload["risk_level"],
+        review_priority=demo_payload["review_priority"],
         document_category=demo_payload["document_category"],
         executive_summary=demo_payload["executive_summary"],
         clauses_json=json.dumps(demo_payload["clauses"]),
-        risks_json=json.dumps(demo_payload["risks"]),
-        obligations_json=json.dumps(demo_payload["obligations"]),
         missing_clauses_json=json.dumps(demo_payload["missing_clauses"]),
         unusual_conditions_json=json.dumps(demo_payload["unusual_conditions"]),
-        key_dates_json=json.dumps(demo_payload["key_dates"]),
+        dates_and_deadlines_json=json.dumps(demo_payload["dates_and_deadlines"]),
         parties_json=json.dumps(demo_payload["parties"]),
         recommendations_json=json.dumps(demo_payload["recommendations"]),
     )
