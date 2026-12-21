@@ -131,3 +131,16 @@ class ActivityLog(Base):
     created_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     owner = relationship("User", back_populates="activities")
+
+
+class ClauseAnnotation(Base):
+    __tablename__ = "clause_annotations"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    document_id = Column(String(36), ForeignKey("documents.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    clause_index = Column(Integer, nullable=False)
+    clause_title = Column(String(255), nullable=False)
+    status = Column(String(32), default="pending", nullable=False)  # pending | approved | flagged | escalated
+    note = Column(Text, default="", nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
