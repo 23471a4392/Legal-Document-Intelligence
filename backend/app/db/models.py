@@ -131,3 +131,14 @@ class ActivityLog(Base):
     created_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     owner = relationship("User", back_populates="activities")
+
+
+class DocumentTag(Base):
+    __tablename__ = "document_tags"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    document_id = Column(String(36), ForeignKey("documents.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    tag_name = Column(String(48), nullable=False)
+    color_hex = Column(String(16), default="#C8A45D", nullable=False)
+    created_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)
